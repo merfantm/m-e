@@ -47,6 +47,18 @@ form.bar{display:flex;gap:8px;padding:6px;border-radius:30px}
 .fly.top{z-index:3}
 @keyframes fly{to{transform:translateY(-110vh) rotate(30deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.fly{display:none}}
+.msg{font-size:13px;line-height:1.6;padding:4px 10px;max-width:70%;border-radius:15px;flex:none}
+.msg time{font-size:9px}.big{font-size:32px}
+.msg img{display:block;max-width:100%;max-height:220px;border-radius:10px}.msg audio{width:200px;max-width:100%;height:36px}
+.bar{align-items:center}.bar input{padding:8px 12px}.bar button{flex:none}.bar .go{width:40px;height:40px;font-size:17px}
+#mood{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#2a0f33ee}
+#wheel{width:220px;height:220px;border-radius:50%;border:18px solid #ff5c8a;position:relative;touch-action:none;box-shadow:0 0 40px #ff5c8a88}
+#wheel::before{content:"💗";position:absolute;top:-22px;left:74px;font-size:30px}
+#val{font-size:34px;text-align:center}#mood .go{width:170px}
+#login.heart{animation:heart 1.3s forwards;justify-content:center;min-height:340px;background:linear-gradient(135deg,#ff5c8a,#c0479f)}
+#login.heart>*{visibility:hidden}#login.heart .beat{visibility:visible;font-size:80px}
+@keyframes heart{0%{clip-path:polygon(50% 0,75% 0,100% 0,100% 35%,100% 70%,75% 100%,50% 100%,25% 100%,0 70%,0 35%,0 0,25% 0)}
+40%,80%{clip-path:polygon(50% 22%,72% 4%,96% 12%,100% 35%,90% 60%,70% 80%,50% 100%,30% 80%,10% 60%,0 35%,4% 12%,28% 4%);transform:scale(1)}100%{transform:scale(.2);opacity:0}}
 </style>
 </head>
 <body>
@@ -60,12 +72,13 @@ form.bar{display:flex;gap:8px;padding:6px;border-radius:30px}
   <div id="err"></div>
  </form>
  <section id="chat" hidden>
-  <header class="glass"><span>💖</span><div style="text-align:center"><h2 class="logo">M&amp;E</h2><small id="state">فقط من و تو</small></div><button id="out" aria-label="خروج">🚪</button></header>
+  <header class="glass"><span>💖</span><div style="text-align:center"><h2 class="logo">M&amp;E</h2><small id="state">فقط من و تو</small></div><button id="bell" aria-label="اعلان">🔔</button><button id="out" aria-label="خروج">🚪</button></header>
   <div id="list"></div>
   <div id="quick" class="glass"></div>
-  <form id="send" class="bar glass"><input id="text" placeholder="برایش بنویس…" autocomplete="off" maxlength="2000"><button class="go" aria-label="ارسال">💘</button></form>
+  <form id="send" class="bar glass"><button type="button" id="pic" aria-label="عکس">📷</button><button type="button" id="mic" aria-label="ویس">🎤</button><button type="button" id="feel" aria-label="حال من">🎡</button><input id="file" type="file" accept="image/*" hidden><input id="text" placeholder="برایش بنویس…" autocomplete="off" maxlength="2000"><button class="go" aria-label="ارسال">💘</button></form>
  </section>
 </main>
+<div id="mood" hidden><p>الان چقدر حالت خوبه؟ فرمان را بچرخان</p><div id="wheel"></div><div id="val"></div><button class="go" id="msend">بفرست 💌</button><button id="mclose">بستن</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -88,22 +101,29 @@ function fly(icon, top) {
   document.body.append(h);
   h.onanimationend = () => h.remove();
 }
-setInterval(() => !document.hidden && fly(["💗","🤍","✨","🌸"][Math.random()*4|0]), 900);
+setInterval(() => !document.hidden && fly(["💗","✨"][Math.random()*2|0]), 3500);
 const rain = icon => { for (let i = 0; i < 25; i++) setTimeout(() => fly(icon, true), i * 60); };
 
 function add(m, live) {
   if (seen.has(m.id)) return;
   seen.add(m.id);
   const d = document.createElement("div");
-  const emojiOnly = /^(\p{Extended_Pictographic}|\uFE0F|\u200D){1,6}$/u.test(m.body);
+  const kind = m.kind || "text";
+  const emojiOnly = kind === "text" && /^(\p{Extended_Pictographic}|\uFE0F|\u200D){1,6}$/u.test(m.body);
   d.className = "msg " + (m.sender === me ? "me" : "you glass") + (emojiOnly ? " big" : "");
-  d.textContent = m.body;
+  if (kind === "img" || kind === "voice") {
+    const el = document.createElement(kind === "img" ? "img" : "audio");
+    el.controls = true;
+    el.onload = el.onloadedmetadata = () => $("list").scrollTop = $("list").scrollHeight;
+    db.storage.from("me").createSignedUrl(m.body, 86400).then(({ data }) => data && (el.src = data.signedUrl));
+    d.append(el);
+  } else d.textContent = kind === "mood" ? `حال من: ${face(+m.body)} ${(+m.body).toLocaleString("fa-IR")}٪` : m.body;
   const t = document.createElement("time");
   t.textContent = new Date(m.created_at).toLocaleString("fa-IR", {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
   d.append(t);
   $("list").append(d);
   $("list").scrollTop = $("list").scrollHeight;
-  const love = m.body.match(/❤️|😘|💋|🌹|🥰|دوستت دارم|عاشقتم/);
+  const love = kind === "text" && m.body.match(/❤️|😘|💋|🌹|🥰|دوستت دارم|عاشقتم/);
   if (live && love) rain(love[0].length > 3 ? "❤️" : love[0]);
 }
 
@@ -117,16 +137,18 @@ async function enter(session) {
   me = session.user.id;
   $("login").hidden = true; $("chat").hidden = false;
   await load();
+  if (window.Notification?.permission === "granted") subscribe();
   channel = db.channel("me-chat")
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "me_messages" }, p => add(p.new, true))
     .subscribe(s => { if (s === "SUBSCRIBED") { $("state").textContent = "Maryam 💞 Erfan"; load(); } });
 }
 
-async function send(body) {
-  if (demo) return add({ id: Date.now(), sender: me, body, created_at: new Date() }, true), true;
-  const { data, error } = await db.from("me_messages").insert({ body }).select().single();
+async function send(body, kind = "text") {
+  if (demo) return add({ id: Date.now(), sender: me, body, kind, created_at: new Date() }, true), true;
+  const { data, error } = await db.from("me_messages").insert({ body, kind }).select().single();
   if (error) { $("state").textContent = "ارسال نشد، دوباره بزن"; return false; }
   add(data, true);
+  db.functions.invoke("push");
   return true;
 }
 
@@ -141,7 +163,8 @@ $("login").onsubmit = async e => {
   }
   const { data, error } = await db.auth.signInWithPassword({ email: $("user").value.trim().toLowerCase() + "@me-chat.app", password: decodeURIComponent(location.hash.slice(1)) });
   if (error) return $("err").textContent = "ورود نشد: نام، لینک مخصوص یا اینترنت را بررسی کن";
-  enter(data.session);
+  $("login").classList.add("heart");
+  setTimeout(() => enter(data.session), 1300);
 };
 $("send").onsubmit = async e => {
   e.preventDefault();
@@ -156,6 +179,70 @@ $("send").onsubmit = async e => {
   $("quick").append(b);
 });
 $("out").onclick = async () => { if (db) await db.auth.signOut(); location.reload(); };
+
+const face = v => v < 25 ? "😔" : v < 50 ? "😐" : v < 75 ? "🙂" : "🥰";
+async function subscribe() {
+  try {
+    const reg = await navigator.serviceWorker.register("sw.js");
+    await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: "BIHm8RuvBV7skRRiZfWEC9hU0frpwL3KObGPZmOpqheN6gWh0YSvUQNMUUFfcXKgn1PTsNJ6SoHa85B-qdY2cFs" });
+    const { error } = await db.from("me_subs").upsert({ endpoint: sub.endpoint, user_id: me, sub: sub.toJSON() });
+    return !error;
+  } catch { return false; }
+}
+$("bell").onclick = async () => {
+  const ok = window.Notification && await Notification.requestPermission() === "granted" && await subscribe();
+  $("state").textContent = ok ? "اعلان روشن شد ✅" : "اعلان روشن نشد ❌";
+};
+
+async function upload(blob, kind) {
+  $("state").textContent = "در حال ارسال…";
+  const path = crypto.randomUUID();
+  const { error } = await db.storage.from("me").upload(path, blob, { contentType: blob.type });
+  const ok = !error && await send(path, kind);
+  $("state").textContent = ok ? "Maryam 💞 Erfan" : "ارسال نشد ❌";
+}
+$("pic").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const f = $("file").files[0];
+  if (!f) return;
+  const img = await createImageBitmap(f), k = Math.min(1, 1280 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas");
+  c.width = img.width * k; c.height = img.height * k;
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  c.toBlob(b => upload(b, "img"), "image/jpeg", .8);
+  $("file").value = "";
+};
+let rec;
+$("mic").onclick = async () => {
+  if (rec) { rec.stop(); rec = null; $("mic").textContent = "🎤"; return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const parts = [], r = rec = new MediaRecorder(stream);
+    r.ondataavailable = e => parts.push(e.data);
+    r.onstop = () => { stream.getTracks().forEach(t => t.stop()); upload(new Blob(parts, { type: r.mimeType.split(";")[0] }), "voice"); };
+    r.start();
+    $("mic").textContent = "⏹️";
+    $("state").textContent = "در حال ضبط… برای ارسال ⏹️ را بزن";
+  } catch { $("state").textContent = "اجازه‌ی میکروفون داده نشد"; }
+};
+
+let mood = 50;
+function show(v) {
+  mood = v;
+  $("wheel").style.transform = `rotate(${(v - 50) * 2.7}deg)`;
+  $("val").textContent = `${face(v)} ${v.toLocaleString("fa-IR")}٪`;
+}
+$("wheel").onpointerdown = e => $("wheel").setPointerCapture(e.pointerId);
+$("wheel").onpointermove = e => {
+  if (!$("wheel").hasPointerCapture(e.pointerId)) return;
+  const b = $("wheel").getBoundingClientRect();
+  const a = Math.atan2(e.clientX - b.x - b.width / 2, b.y + b.height / 2 - e.clientY) * 180 / Math.PI;
+  show(Math.round(Math.max(0, Math.min(100, 50 + a / 2.7))));
+};
+$("feel").onclick = () => { show(50); $("mood").hidden = false; };
+$("mclose").onclick = () => $("mood").hidden = true;
+$("msend").onclick = () => { $("mood").hidden = true; send(String(mood), "mood"); };
 
 if (demo) { $("user").required = false; $("err").textContent = "پیش‌نمایش: فقط دکمه‌ی ورود را بزن"; }
 else {
