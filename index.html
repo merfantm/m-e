@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a0f33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>M&amp;E 💞</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='85' font-size='85'>💞</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{height:100dvh;overflow:hidden;font-family:Vazirmatn,sans-serif;color:#fff4f8;
+ background:radial-gradient(circle at 15% 10%,#ff5c8a99,transparent 45%),radial-gradient(circle at 90% 75%,#8b5cf699,transparent 50%),#2a0f33}
+.app{position:relative;z-index:1;max-width:480px;height:100dvh;margin:auto;display:flex;flex-direction:column;
+ padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+.glass{background:#ffffff1a;border:1px solid #ffffff38;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 8px 30px #0004,inset 0 1px 0 #fff3}
+[hidden]{display:none!important}
+.logo{font-family:'Great Vibes',cursive;font-weight:400;direction:ltr}
+#login{margin:auto 8px;padding:30px 22px;border-radius:40px 40px 28px 28px;text-align:center;display:flex;flex-direction:column;gap:12px}
+#login h1{font-size:68px}
+.beat{font-size:54px;animation:beat 1.4s infinite}
+@keyframes beat{15%,45%{transform:scale(1.18)}30%,60%{transform:scale(1)}}
+input{font:inherit;font-size:16px;color:inherit;background:#0003;border:1px solid #fff3;border-radius:22px;padding:12px 16px;outline:0;min-width:0}
+input:focus{border-color:#ff9dbb}
+input::placeholder{color:#fff9}
+button{font:inherit;color:#fff;border:0;background:none;cursor:pointer}
+.go{background:linear-gradient(135deg,#ff5c8a,#a855f7);border-radius:22px;padding:12px;font-weight:600}
+#err{color:#ffd0dc;font-size:13px;min-height:20px}
+#chat{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+header{display:flex;align-items:center;justify-content:space-between;border-radius:28px;padding:6px 18px}
+header h2{font-size:32px}
+header small{font-size:12px;opacity:.75}
+#list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:6px 2px}
+.msg{max-width:78%;padding:8px 14px;border-radius:20px;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;animation:pop .25s}
+.msg time{display:block;font-size:10px;opacity:.7;direction:ltr}
+.me{align-self:flex-start;background:linear-gradient(135deg,#ff5c8ad9,#c0479fd9);border-bottom-right-radius:5px}
+.you{align-self:flex-end;border-bottom-left-radius:5px}
+.big{font-size:46px;background:none;border:0;box-shadow:none;backdrop-filter:none}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+#quick{display:flex;justify-content:space-around;border-radius:22px;padding:4px}
+#quick button{font-size:25px}
+form.bar{display:flex;gap:8px;padding:6px;border-radius:30px}
+.bar input{flex:1}
+.bar .go{width:48px;height:48px;border-radius:50%;padding:0;font-size:20px}
+.fly{position:fixed;bottom:-40px;pointer-events:none;animation:fly linear forwards;z-index:0}
+.fly.top{z-index:3}
+@keyframes fly{to{transform:translateY(-110vh) rotate(30deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.fly{display:none}}
+</style>
+</head>
+<body>
+<main class="app">
+ <form id="login" class="glass">
+  <div class="beat">💞</div>
+  <h1 class="logo">M&amp;E</h1>
+  <p>دنیای کوچک دونفره‌ی ما</p>
+  <input id="user" placeholder="نام کاربری" required dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false">
+  <button class="go">ورود 💌</button>
+  <div id="err"></div>
+ </form>
+ <section id="chat" hidden>
+  <header class="glass"><span>💖</span><div style="text-align:center"><h2 class="logo">M&amp;E</h2><small id="state">فقط من و تو</small></div><button id="out" aria-label="خروج">🚪</button></header>
+  <div id="list"></div>
+  <div id="quick" class="glass"></div>
+  <form id="send" class="bar glass"><input id="text" placeholder="برایش بنویس…" autocomplete="off" maxlength="2000"><button class="go" aria-label="ارسال">💘</button></form>
+ </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+// ⬇️⬇️ فقط این دو خط را پر کن ⬇️⬇️
+const SUPABASE_URL = "https://cqqozpitkclxaamuufjn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_YlinzwIksFTxPT7zsctgZQ_4L6wn9GR";
+// ⬆️⬆️
+
+const $ = id => document.getElementById(id);
+const demo = !SUPABASE_URL || !SUPABASE_KEY;
+const db = demo ? null : supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const seen = new Set();
+let me = "demo", channel;
+
+function fly(icon, top) {
+  const h = document.createElement("span");
+  h.className = "fly" + (top ? " top" : "");
+  h.textContent = icon;
+  h.style.cssText = `left:${Math.random()*95}%;font-size:${12+Math.random()*22}px;animation-duration:${(top?2:7)+Math.random()*3}s`;
+  document.body.append(h);
+  h.onanimationend = () => h.remove();
+}
+setInterval(() => !document.hidden && fly(["💗","🤍","✨","🌸"][Math.random()*4|0]), 900);
+const rain = icon => { for (let i = 0; i < 25; i++) setTimeout(() => fly(icon, true), i * 60); };
+
+function add(m, live) {
+  if (seen.has(m.id)) return;
+  seen.add(m.id);
+  const d = document.createElement("div");
+  const emojiOnly = /^(\p{Extended_Pictographic}|\uFE0F|\u200D){1,6}$/u.test(m.body);
+  d.className = "msg " + (m.sender === me ? "me" : "you glass") + (emojiOnly ? " big" : "");
+  d.textContent = m.body;
+  const t = document.createElement("time");
+  t.textContent = new Date(m.created_at).toLocaleString("fa-IR", {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
+  d.append(t);
+  $("list").append(d);
+  $("list").scrollTop = $("list").scrollHeight;
+  const love = m.body.match(/❤️|😘|💋|🌹|🥰|دوستت دارم|عاشقتم/);
+  if (live && love) rain(love[0].length > 3 ? "❤️" : love[0]);
+}
+
+async function load() {
+  const { data, error } = await db.from("me_messages").select("*").order("id", { ascending: false }).limit(200);
+  if (error) return $("state").textContent = "خطا در دریافت پیام‌ها";
+  data.reverse().forEach(m => add(m));
+}
+
+async function enter(session) {
+  me = session.user.id;
+  $("login").hidden = true; $("chat").hidden = false;
+  await load();
+  channel = db.channel("me-chat")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "me_messages" }, p => add(p.new, true))
+    .subscribe(s => { if (s === "SUBSCRIBED") { $("state").textContent = "Maryam 💞 Erfan"; load(); } });
+}
+
+async function send(body) {
+  if (demo) return add({ id: Date.now(), sender: me, body, created_at: new Date() }, true), true;
+  const { data, error } = await db.from("me_messages").insert({ body }).select().single();
+  if (error) { $("state").textContent = "ارسال نشد، دوباره بزن"; return false; }
+  add(data, true);
+  return true;
+}
+
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  if (demo) {
+    $("login").hidden = true; $("chat").hidden = false;
+    $("state").textContent = "حالت پیش‌نمایش";
+    add({ id: 1, sender: "x", body: "سلام عشقم 🌙", created_at: new Date() });
+    add({ id: 2, sender: me, body: "دلم برات تنگ شده بود", created_at: new Date() });
+    return;
+  }
+  const { data, error } = await db.auth.signInWithPassword({ email: $("user").value.trim().toLowerCase() + "@me-chat.app", password: decodeURIComponent(location.hash.slice(1)) });
+  if (error) return $("err").textContent = "ورود نشد: نام، لینک مخصوص یا اینترنت را بررسی کن";
+  enter(data.session);
+};
+$("send").onsubmit = async e => {
+  e.preventDefault();
+  const body = $("text").value.trim();
+  if (!body) return;
+  $("text").value = "";
+  if (!await send(body)) $("text").value = body;
+};
+["❤️","😘","🥰","🌹","💋","🫂","🌙"].forEach(x => {
+  const b = document.createElement("button");
+  b.textContent = x; b.onclick = () => send(x);
+  $("quick").append(b);
+});
+$("out").onclick = async () => { if (db) await db.auth.signOut(); location.reload(); };
+
+if (demo) { $("user").required = false; $("err").textContent = "پیش‌نمایش: فقط دکمه‌ی ورود را بزن"; }
+else {
+  db.auth.getSession().then(({ data }) => data.session && enter(data.session));
+  document.addEventListener("visibilitychange", () => !document.hidden && channel && load());
+}
+</script>
+</body>
+</html>
