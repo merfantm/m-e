@@ -51,14 +51,11 @@ form.bar{display:flex;gap:8px;padding:6px;border-radius:30px}
 .msg time{font-size:9px}.big{font-size:32px}
 .msg img{display:block;max-width:100%;max-height:220px;border-radius:10px}.msg audio{width:200px;max-width:100%;height:36px}
 .bar{align-items:center}.bar input{padding:8px 12px}.bar button{flex:none}.bar .go{width:40px;height:40px;font-size:17px}
-#mood{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#2a0f33ee}
-#wheel{width:220px;height:220px;border-radius:50%;border:18px solid #ff5c8a;position:relative;touch-action:none;box-shadow:0 0 40px #ff5c8a88}
-#wheel::before{content:"💗";position:absolute;top:-22px;left:74px;font-size:30px}
-#val{font-size:34px;text-align:center}#mood .go{width:170px}
-#login.heart{animation:heart 1.3s forwards;justify-content:center;min-height:340px;background:linear-gradient(135deg,#ff5c8a,#c0479f)}
-#login.heart>*{visibility:hidden}#login.heart .beat{visibility:visible;font-size:80px}
-@keyframes heart{0%{clip-path:polygon(50% 0,75% 0,100% 0,100% 35%,100% 70%,75% 100%,50% 100%,25% 100%,0 70%,0 35%,0 0,25% 0)}
-40%,80%{clip-path:polygon(50% 22%,72% 4%,96% 12%,100% 35%,90% 60%,70% 80%,50% 100%,30% 80%,10% 60%,0 35%,4% 12%,28% 4%);transform:scale(1)}100%{transform:scale(.2);opacity:0}}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+header{padding:2px 14px;border-radius:18px;gap:14px}header div{flex:1;line-height:1.2}header h2{font-size:20px;text-align:right}header small{font-size:10px;display:block}
+.voice{display:flex;align-items:center;gap:8px;direction:ltr}.voice button{width:34px;height:34px;border-radius:50%;background:#fff;color:#c0479f;flex:none}
+.voice svg{fill:currentColor;width:18px;height:18px}.wave{display:flex;align-items:center;gap:2px;height:22px;cursor:pointer}
+.wave i{width:2px;border-radius:2px;background:#fff6}.wave i.on{background:#fff}.voice small{display:block;font-size:10px;opacity:.8}
 </style>
 </head>
 <body>
@@ -72,13 +69,13 @@ form.bar{display:flex;gap:8px;padding:6px;border-radius:30px}
   <div id="err"></div>
  </form>
  <section id="chat" hidden>
-  <header class="glass"><span>💖</span><div style="text-align:center"><h2 class="logo">M&amp;E</h2><small id="state">فقط من و تو</small></div><button id="bell" aria-label="اعلان">🔔</button><button id="out" aria-label="خروج">🚪</button></header>
+  <header class="glass"><div><h2 class="logo">M&amp;E</h2><small id="state">فقط من و تو</small></div><button id="bell" aria-label="روشن کردن اعلان"><svg viewBox="0 0 24 24"><path d="M6 17v-6a6 6 0 0112 0v6l2 1H4zM10 21h4"/></svg></button><button id="ping" aria-label="فرستادن اعلان"><svg viewBox="0 0 24 24"><rect x="7" y="5" width="10" height="16" rx="2"/><path d="M10 3h4M12.5 9l-2 4h3l-2 4"/></svg></button><button id="out" aria-label="خروج"><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></button></header>
   <div id="list"></div>
   <div id="quick" class="glass"></div>
-  <form id="send" class="bar glass"><button type="button" id="pic" aria-label="عکس">📷</button><button type="button" id="mic" aria-label="ویس">🎤</button><button type="button" id="feel" aria-label="حال من">🎡</button><input id="file" type="file" accept="image/*" hidden><input id="text" placeholder="برایش بنویس…" autocomplete="off" maxlength="2000"><button class="go" aria-label="ارسال">💘</button></form>
+  <form id="send" class="bar glass"><button type="button" id="pic" aria-label="عکس"><svg viewBox="0 0 24 24"><path d="M20 11l-8 8a5 5 0 01-7-7l9-9a3.5 3.5 0 015 5l-9 9a2 2 0 01-3-3l8-8"/></svg></button><button type="button" id="mic" aria-label="ویس"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><input id="file" type="file" accept="image/*" hidden><input id="text" placeholder="برایش بنویس…" autocomplete="off" maxlength="2000"><button class="go" aria-label="ارسال"><svg viewBox="0 0 24 24"><path d="M3 4l18 8-18 8 3-8zM6 12h8"/></svg></button></form>
  </section>
 </main>
-<div id="mood" hidden><p>الان چقدر حالت خوبه؟ فرمان را بچرخان</p><div id="wheel"></div><div id="val"></div><button class="go" id="msend">بفرست 💌</button><button id="mclose">بستن</button></div>
+
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -88,6 +85,7 @@ const SUPABASE_KEY = "sb_publishable_YlinzwIksFTxPT7zsctgZQ_4L6wn9GR";
 // ⬆️⬆️
 
 const $ = id => document.getElementById(id);
+const KEY = "BIHm8RuvBV7skRRiZfWEC9hU0frpwL3KObGPZmOpqheN6gWh0YSvUQNMUUFfcXKgn1PTsNJ6SoHa85B-qdY2cFs";
 const demo = !SUPABASE_URL || !SUPABASE_KEY;
 const db = demo ? null : supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const seen = new Set();
@@ -111,13 +109,13 @@ function add(m, live) {
   const kind = m.kind || "text";
   const emojiOnly = kind === "text" && /^(\p{Extended_Pictographic}|\uFE0F|\u200D){1,6}$/u.test(m.body);
   d.className = "msg " + (m.sender === me ? "me" : "you glass") + (emojiOnly ? " big" : "");
-  if (kind === "img" || kind === "voice") {
-    const el = document.createElement(kind === "img" ? "img" : "audio");
-    el.controls = true;
-    el.onload = el.onloadedmetadata = () => $("list").scrollTop = $("list").scrollHeight;
+  if (kind === "voice") d.append(voice(m));
+  else if (kind === "img") {
+    const el = document.createElement("img");
+    el.onload = () => $("list").scrollTop = $("list").scrollHeight;
     db.storage.from("me").createSignedUrl(m.body, 86400).then(({ data }) => data && (el.src = data.signedUrl));
     d.append(el);
-  } else d.textContent = kind === "mood" ? `حال من: ${face(+m.body)} ${(+m.body).toLocaleString("fa-IR")}٪` : m.body;
+  } else d.textContent = m.body;
   const t = document.createElement("time");
   t.textContent = new Date(m.created_at).toLocaleString("fa-IR", {month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
   d.append(t);
@@ -125,6 +123,43 @@ function add(m, live) {
   $("list").scrollTop = $("list").scrollHeight;
   const love = kind === "text" && m.body.match(/❤️|😘|💋|🌹|🥰|دوستت دارم|عاشقتم/);
   if (live && love) rain(love[0].length > 3 ? "❤️" : love[0]);
+}
+
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>';
+const PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg>';
+const MIC = '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>', STOP = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+const clock = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+let playing;
+function voice(m) {
+  const [path, sec] = m.body.split("|");
+  const box = document.createElement("div"), a = new Audio();
+  box.className = "voice";
+  box.innerHTML = `<button type="button">${PLAY}</button><div><div class="wave"></div><small></small></div>`;
+  const btn = box.querySelector("button"), wave = box.querySelector(".wave"), label = box.querySelector("small");
+  let h = Number(m.id) || 7;
+  for (let i = 0; i < 32; i++) {
+    h = (h * 137 + 71) % 251;
+    const bar = document.createElement("i");
+    bar.style.height = 4 + h % 18 + "px";
+    wave.append(bar);
+  }
+  label.textContent = sec ? clock(+sec) : "ویس";
+  const total = () => +sec || (isFinite(a.duration) ? a.duration : 0);
+  db.storage.from("me").createSignedUrl(path, 86400).then(({ data }) => data && (a.src = data.signedUrl));
+  btn.onclick = () => {
+    if (!a.paused) return a.pause();
+    playing?.pause(); playing = a; a.play();
+  };
+  wave.onclick = e => { const b = wave.getBoundingClientRect(); if (total()) a.currentTime = (e.clientX - b.x) / b.width * total(); };
+  a.onplay = () => btn.innerHTML = PAUSE;
+  a.onpause = () => btn.innerHTML = PLAY;
+  a.ontimeupdate = () => {
+    const p = total() ? a.currentTime / total() : 0;
+    [...wave.children].forEach((bar, i) => bar.classList.toggle("on", i < p * 32));
+    label.textContent = clock(a.currentTime);
+  };
+  a.onended = () => { a.currentTime = 0; label.textContent = clock(total()); };
+  return box;
 }
 
 async function load() {
@@ -163,8 +198,7 @@ $("login").onsubmit = async e => {
   }
   const { data, error } = await db.auth.signInWithPassword({ email: $("user").value.trim().toLowerCase() + "@me-chat.app", password: decodeURIComponent(location.hash.slice(1)) });
   if (error) return $("err").textContent = "ورود نشد: نام، لینک مخصوص یا اینترنت را بررسی کن";
-  $("login").classList.add("heart");
-  setTimeout(() => enter(data.session), 1300);
+  enter(data.session);
 };
 $("send").onsubmit = async e => {
   e.preventDefault();
@@ -180,26 +214,32 @@ $("send").onsubmit = async e => {
 });
 $("out").onclick = async () => { if (db) await db.auth.signOut(); location.reload(); };
 
-const face = v => v < 25 ? "😔" : v < 50 ? "😐" : v < 75 ? "🙂" : "🥰";
 async function subscribe() {
   try {
+    if (!("PushManager" in window) || !window.Notification) return "این مرورگر پشتیبانی نمی‌کند، کروم را باز کن";
+    if (Notification.permission !== "granted") return "اجازه‌ی اعلان در کروم بسته است";
     const reg = await navigator.serviceWorker.register("sw.js");
     await navigator.serviceWorker.ready;
-    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: "BIHm8RuvBV7skRRiZfWEC9hU0frpwL3KObGPZmOpqheN6gWh0YSvUQNMUUFfcXKgn1PTsNJ6SoHa85B-qdY2cFs" });
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: KEY });
     const { error } = await db.from("me_subs").upsert({ endpoint: sub.endpoint, user_id: me, sub: sub.toJSON() });
-    return !error;
-  } catch { return false; }
+    return error ? "خطای دیتابیس: " + error.message : "";
+  } catch (e) { return "خطا: " + e.message; }
 }
 $("bell").onclick = async () => {
-  const ok = window.Notification && await Notification.requestPermission() === "granted" && await subscribe();
-  $("state").textContent = ok ? "اعلان روشن شد ✅" : "اعلان روشن نشد ❌";
+  if (window.Notification) await Notification.requestPermission();
+  alert(await subscribe() || "اعلان روشن شد ✅");
+};
+$("ping").onclick = async () => {
+  $("state").textContent = "در حال ارسال اعلان…";
+  const { error } = await db.functions.invoke("push");
+  $("state").textContent = error ? "تابع push کار نکرد (" + (error.context?.status || "اتصال") + ")" : "اعلان فرستاده شد ✅";
 };
 
-async function upload(blob, kind) {
+async function upload(blob, kind, extra = "") {
   $("state").textContent = "در حال ارسال…";
   const path = crypto.randomUUID();
   const { error } = await db.storage.from("me").upload(path, blob, { contentType: blob.type });
-  const ok = !error && await send(path, kind);
+  const ok = !error && await send(path + extra, kind);
   $("state").textContent = ok ? "Maryam 💞 Erfan" : "ارسال نشد ❌";
 }
 $("pic").onclick = () => $("file").click();
@@ -215,34 +255,18 @@ $("file").onchange = async () => {
 };
 let rec;
 $("mic").onclick = async () => {
-  if (rec) { rec.stop(); rec = null; $("mic").textContent = "🎤"; return; }
+  if (rec) { rec.stop(); rec = null; $("mic").innerHTML = MIC; return; }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     const parts = [], r = rec = new MediaRecorder(stream);
+    const start = Date.now();
     r.ondataavailable = e => parts.push(e.data);
-    r.onstop = () => { stream.getTracks().forEach(t => t.stop()); upload(new Blob(parts, { type: r.mimeType.split(";")[0] }), "voice"); };
+    r.onstop = () => { stream.getTracks().forEach(t => t.stop()); upload(new Blob(parts, { type: r.mimeType.split(";")[0] }), "voice", "|" + Math.max(1, Math.round((Date.now() - start) / 1000))); };
     r.start();
-    $("mic").textContent = "⏹️";
-    $("state").textContent = "در حال ضبط… برای ارسال ⏹️ را بزن";
+    $("mic").innerHTML = STOP;
+    $("state").textContent = "در حال ضبط… برای ارسال دوباره بزن";
   } catch { $("state").textContent = "اجازه‌ی میکروفون داده نشد"; }
 };
-
-let mood = 50;
-function show(v) {
-  mood = v;
-  $("wheel").style.transform = `rotate(${(v - 50) * 2.7}deg)`;
-  $("val").textContent = `${face(v)} ${v.toLocaleString("fa-IR")}٪`;
-}
-$("wheel").onpointerdown = e => $("wheel").setPointerCapture(e.pointerId);
-$("wheel").onpointermove = e => {
-  if (!$("wheel").hasPointerCapture(e.pointerId)) return;
-  const b = $("wheel").getBoundingClientRect();
-  const a = Math.atan2(e.clientX - b.x - b.width / 2, b.y + b.height / 2 - e.clientY) * 180 / Math.PI;
-  show(Math.round(Math.max(0, Math.min(100, 50 + a / 2.7))));
-};
-$("feel").onclick = () => { show(50); $("mood").hidden = false; };
-$("mclose").onclick = () => $("mood").hidden = true;
-$("msend").onclick = () => { $("mood").hidden = true; send(String(mood), "mood"); };
 
 if (demo) { $("user").required = false; $("err").textContent = "پیش‌نمایش: فقط دکمه‌ی ورود را بزن"; }
 else {
